@@ -327,6 +327,7 @@ build {
     inline = [
       "mkdir -p ${local.working_dir}/rootfs",
       "mkdir -p ${local.working_dir}/bin",
+      "mkdir -p ${local.working_dir}/gpu",
       "mkdir -p ${local.working_dir}/log-collector-script",
       "mkdir -p ${local.working_dir}/nodeadm"
     ]
@@ -335,6 +336,12 @@ build {
   provisioner "file" {
     destination = "${local.working_dir}/bin"
     source      = "${path.root}/runtime/bin/"
+  }
+
+  # Runtime files shared with the other templates in templates/shared/.
+  provisioner "file" {
+    destination = "${local.working_dir}/gpu"
+    source      = "${path.root}/../shared/runtime/gpu/"
   }
 
   provisioner "file" {
