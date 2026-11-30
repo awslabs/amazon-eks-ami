@@ -87,6 +87,11 @@ variable "custom_endpoint_ec2" {
   type = string
 }
 
+# Build an arm64 AMI on the 64 KB-page kernel
+variable "enable_64k_kernel" {
+  type = string
+}
+
 variable "enable_efa" {
   type = string
 }
@@ -292,7 +297,8 @@ source "amazon-ebs" "al2027" {
   # AL2027 minimal source AMIs do not ship amazon-ssm-agent.
   # But we need SSM for our internal build tooling and to allow customers to connect to instances.
   # So the build user-data.sh is necessary to install the agent.
-  user_data_file = "${path.root}/user-data.sh"
+  # With enable_64k_kernel it also switches to the 64 KB kernel (until AL ships 64 KB AMIs).
+  user_data = templatefile("${abspath(path.root)}/user-data.sh", { enable_64k_kernel = var.enable_64k_kernel })
 }
 
 # a build block invokes sources and runs provisioning steps on them. The
@@ -346,6 +352,12 @@ build {
       "sudo chmod -R a+x ${local.working_dir}/bin/",
       "sudo cp -rv ${local.working_dir}/bin/* /usr/bin/"
     ]
+  }
+
+  provisioner "shell" {
+    environment_vars = ["ENABLE_64K_KERNEL=${var.enable_64k_kernel}"]
+    remote_folder    = "${var.remote_folder}"
+    script           = "${path.root}/provisioners/install-64k-kernel.sh"
   }
 
   provisioner "shell" {
