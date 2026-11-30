@@ -104,3 +104,45 @@ if command -v dkms > /dev/null; then
     exit 1
   fi
 fi
+
+#############################
+### nvidia drivers ##########
+#############################
+
+if [[ "$ENABLE_ACCELERATOR" == "nvidia" ]]; then
+  KERNEL_RELEASE=$(uname -r)
+  DRIVER_VERSION=$(rpm -q --queryformat '%{version}' kmod-nvidia-open-dkms)
+
+  for MODULE in nvidia nvidia-drm nvidia-modeset nvidia-uvm; do
+    if [ "$(modinfo -k "${KERNEL_RELEASE}" -F version "${MODULE}")" != "${DRIVER_VERSION}" ]; then
+      echo "${MODULE}.ko for ${KERNEL_RELEASE} is not version ${DRIVER_VERSION}"
+      exit 1
+    fi
+  done
+  # the open module, not the proprietary one
+  if [ "$(modinfo -k "${KERNEL_RELEASE}" -F license nvidia)" != "Dual MIT/GPL" ]; then
+    echo "nvidia.ko for ${KERNEL_RELEASE} is not the open kernel module"
+    exit 1
+  fi
+
+  # The driver's dependencies must not have brought in another kernel.
+  KERNELS=(/boot/vmlinuz-*)
+  if [ "${#KERNELS[@]}" -ne 1 ] || [ "$(sudo grubby --default-kernel)" != "/boot/vmlinuz-${KERNEL_RELEASE}" ]; then
+    echo "expected only kernel ${KERNEL_RELEASE}, found: ${KERNELS[*]} (default: $(sudo grubby --default-kernel))"
+    exit 1
+  fi
+
+  # libcuda is version-locked to nvidia.ko
+  if [ ! -e "/usr/lib64/libcuda.so.${DRIVER_VERSION}" ]; then
+    echo "/usr/lib64/libcuda.so.${DRIVER_VERSION} is missing"
+    exit 1
+  fi
+
+  # nodeadm configures containerd's nvidia runtime only if this binary exists.
+  if [ ! -x /usr/bin/nvidia-container-runtime ]; then
+    echo "/usr/bin/nvidia-container-runtime is missing"
+    exit 1
+  fi
+
+  echo "NVIDIA driver ${DRIVER_VERSION} was validated for kernel ${KERNEL_RELEASE}"
+fi
