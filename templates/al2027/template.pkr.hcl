@@ -87,6 +87,10 @@ variable "custom_endpoint_ec2" {
   type = string
 }
 
+variable "enable_accelerator" {
+  type = string
+}
+
 # Build an arm64 AMI on the 64 KB-page kernel
 variable "enable_64k_kernel" {
   type = string
@@ -137,6 +141,18 @@ variable "launch_block_device_mappings_volume_size" {
 }
 
 variable "nodeadm_build_image" {
+  type = string
+}
+
+# NVIDIA driver branch installed from Amazon Linux's nvidia-release-driver-<major> repo,
+# when enable_accelerator is "nvidia".
+variable "nvidia_driver_major_version" {
+  type = string
+}
+
+# S3 prefix of the NVIDIA-signed rpms Amazon Linux doesn't ship yet (S3_PACKAGES in
+# install-nvidia-drivers.sh) and NVIDIA's keys (*.pub), when enable_accelerator is "nvidia".
+variable "nvidia_rpms" {
   type = string
 }
 
@@ -413,13 +429,26 @@ build {
   }
 
   provisioner "shell" {
+    environment_vars = [
+      "AWS_REGION=${var.aws_region}",
+      "ENABLE_ACCELERATOR=${var.enable_accelerator}",
+      "NVIDIA_DRIVER_MAJOR_VERSION=${var.nvidia_driver_major_version}",
+      "NVIDIA_RPMS=${var.nvidia_rpms}",
+      "WORKING_DIR=${local.working_dir}"
+    ]
+    remote_folder = "${var.remote_folder}"
+    script        = "${path.root}/provisioners/install-nvidia-drivers.sh"
+  }
+
+  provisioner "shell" {
     remote_folder = "${var.remote_folder}"
     script        = "${path.root}/provisioners/cleanup.sh"
   }
 
   provisioner "shell" {
-    remote_folder = "${var.remote_folder}"
-    script        = "${path.root}/provisioners/validate.sh"
+    environment_vars = ["ENABLE_ACCELERATOR=${var.enable_accelerator}"]
+    remote_folder    = "${var.remote_folder}"
+    script           = "${path.root}/provisioners/validate.sh"
   }
 
   provisioner "shell" {
