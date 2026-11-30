@@ -88,3 +88,17 @@ sudo dnf versionlock add 'kmod-nvidia-open-dkms' 'nvidia-*' 'libnvidia-*' 'nvlsm
 # NVLSM talks to the NVSwitches through ib_umad.
 # https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html#systems-using-fourth-generation-nvswitches
 echo "ib_umad" | sudo tee /etc/modules-load.d/ib-umad.conf > /dev/null
+
+################################################################################
+### Services ###################################################################
+################################################################################
+
+# Fabric Manager only starts with local NVSwitches (p7-rubin, not VR), and restarts if it fails.
+sudo install -D -m 0755 "${WORKING_DIR}/gpu/nvidia-fabricmanager-condition.sh" /etc/eks/nvidia-fabricmanager-condition.sh
+sudo install -D -m 0644 "${WORKING_DIR}/gpu/nvidia-fabricmanager-condition.conf" \
+  /etc/systemd/system/nvidia-fabricmanager.service.d/10-condition.conf
+sudo install -m 0644 "${WORKING_DIR}/gpu/nvidia-fabricmanager-restart.conf" \
+  /etc/systemd/system/nvidia-fabricmanager.service.d/20-restart.conf
+sudo install -m 0644 "${WORKING_DIR}/gpu/set-nvidia-clocks.service" /etc/systemd/system/set-nvidia-clocks.service
+
+sudo systemctl enable nvidia-persistenced.service nvidia-fabricmanager.service set-nvidia-clocks.service
