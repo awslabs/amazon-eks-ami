@@ -328,6 +328,17 @@ build {
     source      = "${path.root}/runtime/gpu/"
   }
 
+  # Runtime files shared with the other templates in templates/shared/.
+  provisioner "file" {
+    destination = "${local.working_dir}/bin"
+    source      = "${path.root}/../shared/runtime/bin/"
+  }
+
+  provisioner "file" {
+    destination = "${local.working_dir}/gpu"
+    source      = "${path.root}/../shared/runtime/gpu/"
+  }
+
   provisioner "file" {
     destination = "${local.working_dir}/helpers"
     source      = "${path.root}/helpers/"

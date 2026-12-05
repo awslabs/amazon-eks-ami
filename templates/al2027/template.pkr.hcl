@@ -82,6 +82,15 @@ variable "custom_endpoint_ec2" {
   type = string
 }
 
+variable "enable_accelerator" {
+  type = string
+}
+
+# Build an arm64 AMI on the 64 KB-page kernel
+variable "enable_64k_kernel" {
+  type = string
+}
+
 variable "enable_efa" {
   type = string
 }
@@ -127,6 +136,18 @@ variable "launch_block_device_mappings_volume_size" {
 }
 
 variable "nodeadm_build_image" {
+  type = string
+}
+
+# NVIDIA driver branch installed from Amazon Linux's nvidia-release-driver-<major> repo,
+# when enable_accelerator is "nvidia".
+variable "nvidia_driver_major_version" {
+  type = string
+}
+
+# S3 prefix of the NVIDIA-signed rpms Amazon Linux doesn't ship yet (S3_PACKAGES in
+# install-nvidia-drivers.sh) and NVIDIA's keys (*.pub), when enable_accelerator is "nvidia".
+variable "nvidia_rpms" {
   type = string
 }
 
@@ -287,7 +308,8 @@ source "amazon-ebs" "al2027" {
   # AL2027 minimal source AMIs do not ship amazon-ssm-agent.
   # But we need SSM for our internal build tooling and to allow customers to connect to instances.
   # So the build user-data.sh is necessary to install the agent.
-  user_data_file = "${path.root}/user-data.sh"
+  # With enable_64k_kernel it also switches to the 64 KB kernel (until AL ships 64 KB AMIs).
+  user_data = templatefile("${abspath(path.root)}/user-data.sh", { enable_64k_kernel = var.enable_64k_kernel })
 }
 
 # a build block invokes sources and runs provisioning steps on them. The
@@ -300,6 +322,7 @@ build {
     inline = [
       "mkdir -p ${local.working_dir}/rootfs",
       "mkdir -p ${local.working_dir}/bin",
+      "mkdir -p ${local.working_dir}/gpu",
       "mkdir -p ${local.working_dir}/log-collector-script",
       "mkdir -p ${local.working_dir}/nodeadm"
     ]
@@ -308,6 +331,17 @@ build {
   provisioner "file" {
     destination = "${local.working_dir}/bin"
     source      = "${path.root}/runtime/bin/"
+  }
+
+  # Runtime files shared with the other templates in templates/shared/.
+  provisioner "file" {
+    destination = "${local.working_dir}/bin"
+    source      = "${path.root}/../shared/runtime/bin/"
+  }
+
+  provisioner "file" {
+    destination = "${local.working_dir}/gpu"
+    source      = "${path.root}/../shared/runtime/gpu/"
   }
 
   provisioner "file" {
@@ -341,6 +375,12 @@ build {
       "sudo chmod -R a+x ${local.working_dir}/bin/",
       "sudo cp -rv ${local.working_dir}/bin/* /usr/bin/"
     ]
+  }
+
+  provisioner "shell" {
+    environment_vars = ["ENABLE_64K_KERNEL=${var.enable_64k_kernel}"]
+    remote_folder    = "${var.remote_folder}"
+    script           = "${path.root}/provisioners/install-64k-kernel.sh"
   }
 
   provisioner "shell" {
@@ -396,13 +436,26 @@ build {
   }
 
   provisioner "shell" {
+    environment_vars = [
+      "AWS_REGION=${var.aws_region}",
+      "ENABLE_ACCELERATOR=${var.enable_accelerator}",
+      "NVIDIA_DRIVER_MAJOR_VERSION=${var.nvidia_driver_major_version}",
+      "NVIDIA_RPMS=${var.nvidia_rpms}",
+      "WORKING_DIR=${local.working_dir}"
+    ]
+    remote_folder = "${var.remote_folder}"
+    script        = "${path.root}/provisioners/install-nvidia-drivers.sh"
+  }
+
+  provisioner "shell" {
     remote_folder = "${var.remote_folder}"
     script        = "${path.root}/provisioners/cleanup.sh"
   }
 
   provisioner "shell" {
-    remote_folder = "${var.remote_folder}"
-    script        = "${path.root}/provisioners/validate.sh"
+    environment_vars = ["ENABLE_ACCELERATOR=${var.enable_accelerator}"]
+    remote_folder    = "${var.remote_folder}"
+    script           = "${path.root}/provisioners/validate.sh"
   }
 
   provisioner "shell" {
