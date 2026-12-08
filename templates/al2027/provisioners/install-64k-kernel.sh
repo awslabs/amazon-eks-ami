@@ -37,4 +37,10 @@ if [ "${#KERNELS[@]}" -ne 1 ] || [ "${KERNELS[0]}" != "/boot/vmlinuz-${KERNEL_RE
   exit 1
 fi
 
+# 64 KB pages make the kernel's defaults oversized:
+# - THP is 512 MB, and glibc's malloc requests it on arm64. Use 2 MB, on request only, as NVIDIA
+#   recommends. thp_anon sets every unlisted size to never.
+#   https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/os-settings.html#transparent-huge-pages
+set-kernel-arg "thp_anon=2M:madvise"
+
 echo "Running $(uname -r), PAGESIZE $(getconf PAGESIZE); kernel packages: $(rpm -qa 'kernel*' | sort | paste -sd' ')"

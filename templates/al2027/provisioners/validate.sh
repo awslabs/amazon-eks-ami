@@ -95,6 +95,20 @@ if sudo ip link | grep nerdctl0; then
 fi
 
 #############################
+### 64 KB pages #############
+#############################
+
+# 2 MB transparent huge pages (install-64k-kernel.sh)
+if [ "$(getconf PAGESIZE)" = "65536" ]; then
+  for ARG in thp_anon=2M:madvise; do
+    if ! sudo grubby --info=DEFAULT | grep -qE "^args=.*[\" ]${ARG}([\" ]|$)"; then
+      echo "kernel argument ${ARG} is missing from the default boot entry"
+      exit 1
+    fi
+  done
+fi
+
+#############################
 ### dkms ####################
 #############################
 
