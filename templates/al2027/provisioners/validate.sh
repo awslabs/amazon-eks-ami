@@ -270,12 +270,19 @@ if [[ "$ENABLE_ACCELERATOR" == "nvidia" ]]; then
     exit 1
   fi
 
-  for UNIT in nvidia-persistenced.service nvidia-fabricmanager.service; do
-    if ! systemctl is-enabled --quiet "${UNIT}"; then
-      echo "${UNIT} is not enabled"
-      exit 1
-    fi
-  done
+  if ! systemctl is-enabled --quiet nvidia-fabricmanager.service; then
+    echo "nvidia-fabricmanager.service is not enabled"
+    exit 1
+  fi
+  # nvidia-persistenced stays off: masked (install-nvidia-drivers.sh)
+  if [ "$(systemctl is-enabled nvidia-persistenced.service)" != masked ]; then
+    echo "nvidia-persistenced.service is not masked"
+    exit 1
+  fi
+  if [ -e /usr/bin/set-nvidia-clocks ] || [ -e /etc/systemd/system/set-nvidia-clocks.service ]; then
+    echo "set-nvidia-clocks is installed"
+    exit 1
+  fi
 
   validate_nvidia_fabricmanager_condition
 
