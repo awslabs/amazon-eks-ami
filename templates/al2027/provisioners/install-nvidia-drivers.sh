@@ -30,6 +30,7 @@ sudo dnf -y install "nvidia-release-driver-${NVIDIA_DRIVER_MAJOR_VERSION}"
 # NVIDIA's amzn2023 repo can't be used: AL2027 rejects its SHA-1 signing key (D42D0685).
 # TODO: drop once Amazon Linux ships them.
 S3_PACKAGES=(
+  gdrdrv-dkms
   libnvidia-container-tools
   libnvidia-container1
   nvidia-container-toolkit
@@ -82,7 +83,14 @@ rm -rf "${NVIDIA_RPMS_DIR}"
 echo "Installed NVIDIA driver $(rpm -q --queryformat '%{version}' kmod-nvidia-open-dkms)"
 
 # Keep node updates from moving any of these off the validated versions.
-sudo dnf versionlock add 'kmod-nvidia-open-dkms' 'nvidia-*' 'libnvidia-*' 'nvlsm'
+sudo dnf versionlock add 'kmod-nvidia-open-dkms' 'nvidia-*' 'libnvidia-*' 'nvlsm' 'gdrdrv-dkms'
+
+# GDRCopy's kernel driver gives the CPU low-latency access to GPU memory. NCCL, libfabric and
+# NVSHMEM use it when present (containers opt in with NVIDIA_GDRCOPY=enabled). As on AL2023, DKMS
+# builds it, it loads at boot, and /dev/gdrdrv is 0666 so non-root containers can use it.
+# https://github.com/NVIDIA/gdrcopy
+echo "gdrdrv" | sudo tee /etc/modules-load.d/gdrdrv.conf > /dev/null
+echo 'KERNEL=="gdrdrv", MODE="0666"' | sudo tee /etc/udev/rules.d/60-gdrdrv.rules > /dev/null
 
 # NVLSM talks to the NVSwitches through ib_umad.
 # https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html#systems-using-fourth-generation-nvswitches

@@ -248,6 +248,16 @@ if [[ "$ENABLE_ACCELERATOR" == "nvidia" ]]; then
     fi
   fi
 
+  # GDRCopy's kernel driver, built by DKMS for the AMI's kernel and loaded at boot
+  if ! modinfo -k "$(uname -r)" gdrdrv > /dev/null 2>&1; then
+    echo "gdrdrv is not built for kernel $(uname -r)"
+    exit 1
+  fi
+  if ! grep -qx gdrdrv /etc/modules-load.d/gdrdrv.conf; then
+    echo "gdrdrv is not loaded at boot"
+    exit 1
+  fi
+
   # libcuda is version-locked to nvidia.ko
   if [ ! -e "/usr/lib64/libcuda.so.${DRIVER_VERSION}" ]; then
     echo "/usr/lib64/libcuda.so.${DRIVER_VERSION} is missing"
