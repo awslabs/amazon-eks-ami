@@ -98,9 +98,9 @@ fi
 ### 64 KB pages #############
 #############################
 
-# 2 MB transparent huge pages (install-64k-kernel.sh)
+# 2 MB transparent huge pages, no CMA area, small DMA atomic pools (install-64k-kernel.sh)
 if [ "$(getconf PAGESIZE)" = "65536" ]; then
-  for ARG in thp_anon=2M:madvise; do
+  for ARG in thp_anon=2M:madvise cma=0 coherent_pool=4M; do
     if ! sudo grubby --info=DEFAULT | grep -qE "^args=.*[\" ]${ARG}([\" ]|$)"; then
       echo "kernel argument ${ARG} is missing from the default boot entry"
       exit 1

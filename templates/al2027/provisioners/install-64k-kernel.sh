@@ -41,6 +41,11 @@ fi
 # - THP is 512 MB, and glibc's malloc requests it on arm64. Use 2 MB, on request only, as NVIDIA
 #   recommends. thp_anon sets every unlisted size to never.
 #   https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/os-settings.html#transparent-huge-pages
-set-kernel-arg "thp_anon=2M:madvise"
+# - SMMUv3 queues (8-16 MiB each) don't fit the 64 MiB CMA area. They allocate fine without CMA,
+#   and CMA slows long-term pinning (GPU, EFA), so turn it off as Ubuntu's NVIDIA kernels do.
+#   https://bugs.launchpad.net/bugs/2150898
+# - DMA atomic pools grow from 4 MiB to 256 MiB each. Keep them at 4 MiB.
+#   https://elixir.bootlin.com/linux/v7.3/source/kernel/dma/pool.c
+set-kernel-arg "thp_anon=2M:madvise cma=0 coherent_pool=4M"
 
 echo "Running $(uname -r), PAGESIZE $(getconf PAGESIZE); kernel packages: $(rpm -qa 'kernel*' | sort | paste -sd' ')"
