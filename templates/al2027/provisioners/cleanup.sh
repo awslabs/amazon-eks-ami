@@ -38,3 +38,8 @@ sudo rm -f /var/log/audit/audit.log.* 2> /dev/null || true
 sudo service auditd start 2> /dev/null || true
 
 sudo touch /etc/machine-id
+
+# Discard free blocks so the AMI's snapshot leaves out what the build wrote and deleted. The build volume
+# accepts TRIM when it's gp3a (build_volume_type); on gp3 fstrim fails and the build goes on without it.
+sudo sync
+sudo fstrim -v / || echo "fstrim: / doesn't accept TRIM; skipping"
