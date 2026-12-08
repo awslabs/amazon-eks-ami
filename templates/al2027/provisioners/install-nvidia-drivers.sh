@@ -95,6 +95,10 @@ echo "ib_umad" | sudo tee /etc/modules-load.d/ib-umad.conf > /dev/null
 # https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/os-settings.html#init-on-alloc
 if [ "$(uname -m)" = "aarch64" ] && [ "$(getconf PAGESIZE)" = "65536" ]; then
   set-kernel-arg "init_on_alloc=0 numa_balancing=disable"
+  # CDMM: the driver manages GPU memory instead of onlining it as system memory, as NVIDIA
+  # recommends for Kubernetes. It's 620's default, pinned as on AL2023.
+  # https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/os-settings.html#cdmm-mode-no-numa-onlining-of-gpu-memory
+  echo "options nvidia NVreg_CoherentGPUMemoryMode=driver" | sudo tee /etc/modprobe.d/40-eks-nvidia-ultraserver.conf > /dev/null
 fi
 
 ################################################################################
