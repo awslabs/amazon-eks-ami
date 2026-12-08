@@ -61,6 +61,11 @@ variable "binary_bucket_name" {
 variable "binary_bucket_region" {
   type = string
 }
+# Volume type of the build instance's root volume. Setting it to gp3a,
+# where gp3a is available, makes the AMI's snapshot smaller: gp3a accepts TRIM from the first attach.
+variable "build_volume_type" {
+  type = string
+}
 
 # Tag value applied to the build instance at launch.
 # Our build tooling requires it.
@@ -237,7 +242,7 @@ source "amazon-ebs" "al2027" {
     delete_on_termination = true
     device_name           = "/dev/xvda"
     volume_size           = "${var.launch_block_device_mappings_volume_size}"
-    volume_type           = "${var.volume_type}"
+    volume_type           = "${var.build_volume_type}"
   }
   metadata_options {
     http_endpoint               = "enabled"
