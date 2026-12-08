@@ -88,6 +88,15 @@ sudo dnf versionlock add 'kmod-nvidia-open-dkms' 'nvidia-*' 'libnvidia-*' 'nvlsm
 # https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html#systems-using-fourth-generation-nvswitches
 echo "ib_umad" | sudo tee /etc/modules-load.d/ib-umad.conf > /dev/null
 
+# The arm64 64 KB NVIDIA variant is the UltraServer variant (GB200, GB300, Vera Rubin), tuned per
+# NVIDIA's Grace guide. NUMA balancing faults slow GPU work, and zeroing pages on allocation slows
+# cudaMalloc on coherent systems.
+# https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/os-settings.html#automatic-numa-scheduling-and-balancing
+# https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/os-settings.html#init-on-alloc
+if [ "$(uname -m)" = "aarch64" ] && [ "$(getconf PAGESIZE)" = "65536" ]; then
+  set-kernel-arg "init_on_alloc=0 numa_balancing=disable"
+fi
+
 ################################################################################
 ### Services ###################################################################
 ################################################################################

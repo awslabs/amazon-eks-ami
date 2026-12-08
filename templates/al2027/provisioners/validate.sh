@@ -216,6 +216,16 @@ if [[ "$ENABLE_ACCELERATOR" == "nvidia" ]]; then
     exit 1
   fi
 
+  # UltraServer-variant kernel arguments (arm64, 64 KB pages, see install-nvidia-drivers.sh)
+  if [ "$(uname -m)" = "aarch64" ] && [ "$(getconf PAGESIZE)" = "65536" ]; then
+    for ARG in init_on_alloc=0 numa_balancing=disable; do
+      if ! sudo grubby --info=DEFAULT | grep -qE "^args=.*[\" ]${ARG}([\" ]|$)"; then
+        echo "kernel argument ${ARG} is missing from the default boot entry"
+        exit 1
+      fi
+    done
+  fi
+
   # libcuda is version-locked to nvidia.ko
   if [ ! -e "/usr/lib64/libcuda.so.${DRIVER_VERSION}" ]; then
     echo "/usr/lib64/libcuda.so.${DRIVER_VERSION} is missing"
