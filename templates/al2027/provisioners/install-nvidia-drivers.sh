@@ -99,6 +99,14 @@ if [ "$(uname -m)" = "aarch64" ] && [ "$(getconf PAGESIZE)" = "65536" ]; then
   # recommends for Kubernetes. It's 620's default, pinned as on AL2023.
   # https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/os-settings.html#cdmm-mode-no-numa-onlining-of-gpu-memory
   echo "options nvidia NVreg_CoherentGPUMemoryMode=driver" | sudo tee /etc/modprobe.d/40-eks-nvidia-ultraserver.conf > /dev/null
+  # Driver registry keys. PeerMappingOverride lets unprivileged processes map EFA's doorbells into
+  # the GPU, for GPU-initiated EFA (NCCL GIN, NVSHMEM). RMForceStaticBar1 and RmForceDisableIomapWC
+  # map all GPU memory into BAR1, uncached, for GPUDirect Storage.
+  # https://github.com/NVIDIA/open-gpu-kernel-modules/blob/620.70.10/src/nvidia/interface/nvrm_registry.h
+  # https://github.com/aws/aws-ofi-nccl/blob/master/doc/gin-getting-started.md#enabling-peermappingoverride-in-the-nvidia-driver
+  # https://docs.nvidia.com/gpudirect-storage/index.html
+  echo 'options nvidia NVreg_RegistryDwords="PeerMappingOverride=1;RMForceStaticBar1=1;RmForceDisableIomapWC=1"' \
+    | sudo tee -a /etc/modprobe.d/40-eks-nvidia-ultraserver.conf > /dev/null
 fi
 
 ################################################################################

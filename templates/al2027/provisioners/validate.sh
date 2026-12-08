@@ -228,6 +228,10 @@ if [[ "$ENABLE_ACCELERATOR" == "nvidia" ]]; then
       echo "CDMM (NVreg_CoherentGPUMemoryMode=driver) is not set"
       exit 1
     fi
+    if ! grep -qxF 'options nvidia NVreg_RegistryDwords="PeerMappingOverride=1;RMForceStaticBar1=1;RmForceDisableIomapWC=1"' /etc/modprobe.d/40-eks-nvidia-ultraserver.conf; then
+      echo "NVIDIA registry keys (NVreg_RegistryDwords) are not set"
+      exit 1
+    fi
   fi
 
   # libcuda is version-locked to nvidia.ko
