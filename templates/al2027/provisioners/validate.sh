@@ -284,9 +284,10 @@ if [[ "$ENABLE_ACCELERATOR" == "nvidia" ]]; then
     echo "nvidia-fabricmanager.service is not enabled"
     exit 1
   fi
-  # nvidia-persistenced stays off: masked (install-nvidia-drivers.sh)
-  if [ "$(systemctl is-enabled nvidia-persistenced.service)" != masked ]; then
-    echo "nvidia-persistenced.service is not masked"
+  # nvidia-persistenced, started by the package's udev rule on GPU hosts (install-nvidia-drivers.sh)
+  if [ "$(systemctl is-enabled nvidia-persistenced.service)" = masked ] ||
+    ! grep -q 'SYSTEMD_WANTS}+="nvidia-persistenced.service"' /usr/lib/udev/rules.d/60-nvidia-persistenced.rules; then
+    echo "nvidia-persistenced.service is masked or its udev rule is missing"
     exit 1
   fi
   if [ -e /usr/bin/set-nvidia-clocks ] || [ -e /etc/systemd/system/set-nvidia-clocks.service ]; then

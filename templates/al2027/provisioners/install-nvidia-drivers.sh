@@ -129,12 +129,11 @@ sudo install -m 0644 "${WORKING_DIR}/gpu/nvidia-fabricmanager-restart.conf" \
   /etc/systemd/system/nvidia-fabricmanager.service.d/20-restart.conf
 sudo systemctl enable nvidia-fabricmanager.service
 
-# No nvidia-persistenced: since 620, init-on-probe keeps each GPU initialized (except in NUMA mode).
-# Mask it so the package's udev rule can't start it.
-# https://github.com/NVIDIA/open-gpu-kernel-modules/blob/620.70.10/kernel-open/nvidia/nv-reg.h#L1035-L1052
-sudo systemctl mask nvidia-persistenced.service
+# nvidia-persistenced starts through the package's udev rule on hosts with an NVIDIA GPU. 620's
+# init-on-probe already keeps each GPU initialized, but DCGM's diagnostic fails without persistence mode.
+# https://docs.nvidia.com/deploy/driver-persistence/latest/persistence-daemon.html
 
-# No set-nvidia-clocks either: it needs persistenced and sets application clocks, which NVML
+# No set-nvidia-clocks: it sets application clocks, which NVML
 # deprecated in 580. Default boost matches what it set. To fix clocks, run nvidia-smi
 # --lock-gpu-clocks and --lock-memory-clocks from user data or a privileged DaemonSet.
 # https://docs.nvidia.com/deploy/nvml-api/change-log.html (Changes between v575 and v580)
