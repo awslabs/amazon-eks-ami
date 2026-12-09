@@ -94,6 +94,16 @@ if sudo ip link | grep nerdctl0; then
   exit 1
 fi
 
+################################
+### local disks ################
+################################
+
+# md arrays' members are recorded in udev for GPUDirect Storage (65-md-raid-devices.rules)
+if ! sudo udevadm verify --no-summary /etc/udev/rules.d/65-md-raid-devices.rules; then
+  echo "/etc/udev/rules.d/65-md-raid-devices.rules is missing or invalid"
+  exit 1
+fi
+
 #############################
 ### 64 KB pages #############
 #############################
