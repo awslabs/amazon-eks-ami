@@ -121,10 +121,10 @@ sudo systemctl restart sshd.service
 ### awscli #####################################################################
 ################################################################################
 
-### isolated regions can't communicate to awscli.amazonaws.com so installing awscli through dnf
+### isolated and China regions can't reliably reach awscli.amazonaws.com so installing awscli through dnf
 
 PARTITION=$(imds /latest/meta-data/services/partition)
-if [[ "${PARTITION}" =~ ^aws-iso ]]; then
+if [[ "${PARTITION}" =~ ^aws-(iso|cn) ]]; then
   echo "Installing awscli package"
   sudo dnf install -y awscli
 else
