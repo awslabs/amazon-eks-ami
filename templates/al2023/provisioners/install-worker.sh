@@ -121,10 +121,10 @@ sudo systemctl restart sshd.service
 ### awscli #####################################################################
 ################################################################################
 
-### isolated and China regions can't reliably reach awscli.amazonaws.com so installing awscli through dnf
+### isolated regions can't communicate to awscli.amazonaws.com so installing awscli through dnf
 
 PARTITION=$(imds /latest/meta-data/services/partition)
-if [[ "${PARTITION}" =~ ^aws-(iso|cn) ]]; then
+if [[ "${PARTITION}" =~ ^aws-iso ]]; then
   echo "Installing awscli package"
   sudo dnf install -y awscli
 else
@@ -135,8 +135,9 @@ else
   curl \
     --silent \
     --show-error \
+    --fail \
     --retry 10 \
-    --retry-delay 1 \
+    --retry-all-errors \
     -L "https://awscli.amazonaws.com/awscli-exe-linux-${MACHINE}.zip" -o "${AWSCLI_DIR}/awscliv2.zip"
   unzip -q "${AWSCLI_DIR}/awscliv2.zip" -d ${AWSCLI_DIR}
   sudo "${AWSCLI_DIR}/aws/install" --bin-dir /bin/ --update
