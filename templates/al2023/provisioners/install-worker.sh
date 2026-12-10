@@ -137,7 +137,6 @@ else
     --show-error \
     --fail \
     --retry 10 \
-    --retry-delay 1 \
     --retry-all-errors \
     -L "https://awscli.amazonaws.com/awscli-exe-linux-${MACHINE}.zip" -o "${AWSCLI_DIR}/awscliv2.zip"
   unzip -q "${AWSCLI_DIR}/awscliv2.zip" -d ${AWSCLI_DIR}
