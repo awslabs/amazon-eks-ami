@@ -1,3 +1,143 @@
+# Release (2026-12-11)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.30.0
+  * **Feature**: Add the auth.IdentityInvalidator interface, which an IdentityResolver may implement to be notified when a request signed with the identity it produced fails, so it can stop vending that identity. Generated GetIdentity middleware now invokes it on a failed request.
+  * **Bug Fix**: Errors from the restXml, awsQuery and ec2Query protocols now report the request ID found in the XML error body (the <RequestId> element) through a ServiceRequestID() method. The AWS SDK for Go v2 uses it when the response has no request ID header, as clients did before schema serde.
+  * **Bug Fix**: Fix REST protocol request serialization dropping any path, raw path or query already set on the request URL, such as an S3 bucket added to the path by a custom endpoint resolver, instead of joining the operation URI onto it.
+  * **Bug Fix**: Fix restXml schema serialization of a union bound to @httpPayload, which wrote an element with an empty name.
+  * **Bug Fix**: Generated schema serde structure deserializers now call the custom deserializer function that a codegen integration registers for a shape (RuntimeClientPlugin.addShapeDeserializer). The AWS SDK for Go v2 uses this for the S3 Expires header, so a value that isn't an HTTP date no longer fails the response.
+
+# Release (2026-12-08.2)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.29.0
+  * **Feature**: Generate schemas as statically initialized package-level variables, so schema packages no longer build or allocate anything at init. Adds NewStaticSchema, StaticSchema, SchemaMembers, MemberHash, ShapeName, SchemaExtensions, TraitSet, Schema.Dump and SchemaDump, for use by generated code only.
+
+# Release (2026-12-08)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.14
+  * **Bug Fix**: Fix awsQuery and ec2Query schema serialization of nested collections and of shapes that carry @xmlName, and accept comments inside XML text.
+
+# Release (2026-12-01.2)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.13
+  * **Bug Fix**: Return a generic API error instead of a deserialization error when a query or restXml error response has an empty body.
+
+# Release (2026-12-01)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.12
+  * **Bug Fix**: Fix a panic in rpcv2 when a response for an operation with no output has a non-empty body.
+  * **Bug Fix**: Fix rpcv2Cbor deserialization of indefinite-length byte strings.
+  * **Bug Fix**: Fix testing.CompareCBOR rejecting floats and epoch timestamps that use a different but equivalent numeric encoding.
+
+# Release (2026-11-27)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.11
+  * **Bug Fix**: Fix JSON blob test error comparison on Go 1.27.
+
+# Release (2026-11-24)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.10
+  * **Bug Fix**: Reduce JSON blob deserialization CPU time and allocations by decoding unescaped base64 directly from the input.
+  * **Bug Fix**: Return an error when encoding an event stream message too long for its 32-bit length field instead of writing a truncated length.
+  * **Bug Fix**: Validate event stream message prelude lengths when decoding.
+
+# Release (2026-11-09)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.9
+  * **Bug Fix**: Fix schema serde serializing struct members marked with the SDK-internal NoSerialize trait.
+  * **Bug Fix**: Fix unions inside lists and maps being serialized with the wrong element names or keys under schema serde for awsQuery and XML protocols.
+* `github.com/aws/smithy-go/aws-http-auth`: [v1.2.2](aws-http-auth/CHANGELOG.md#v122-2026-11-09)
+  * **Bug Fix**: Sort canonical query parameters after URI-encoding them, as required by SigV4.
+
+# Release (2026-11-03)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.8
+  * **Bug Fix**: Preserve the exact value of numbers in JSON codec instead of automatically parsing to float64.
+
+# Release (2026-10-27)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.7
+  * **Bug Fix**: Fix a panic or `EOF` error when deserializing a JSON union that contains a member not modeled by the client and whose value is not `null`.
+  * **Bug Fix**: Log the underlying error when dumping an HTTP request or response for logging fails
+
+# Release (2026-10-21)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.6
+  * **Bug Fix**: Enforce event stream header key value length limit instead of truncating
+  * **Bug Fix**: Retain the value in a list with the zero value when encountering a null entry on a dense list. This matches how legacy code-generated JSON deserializers behaved.
+
+# Release (2026-10-09)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.5
+  * **Bug Fix**: Retain the key with the zero value when encountering a null-value key in a dense map. This matches how legacy code-generated JSON deserializers behaved.
+
+# Release (2026-10-07)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.4
+  * **Bug Fix**: Revert #698 that fixed JoinPath with trailing slash. This has a side effect on certain S3 API paths in the downstream SDK that need more consideration.
+
+# Release (2026-10-06)
+
+## General Highlights
+* **Dependency Update**: Updated to the latest SDK module versions
+
+## Module Highlights
+* `github.com/aws/smithy-go`: v1.28.3
+  * **Bug Fix**: Accept either casing of `message`/`Message` on modeled JSON error structures in schema-based deserialization, and emit the `smithy.api#error` trait in generated schemas
+  * **Bug Fix**: Include the underlying error when logging failures to discard or close an HTTP response body
+
 # Release (2026-09-18)
 
 ## General Highlights
