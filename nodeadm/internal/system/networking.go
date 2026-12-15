@@ -21,6 +21,7 @@ import (
 
 type NetworkctlInterface struct {
 	Name                string `json:"Name"`
+	Driver              string `json:"Driver"`
 	AdministrativeState string `json:"AdministrativeState"`
 }
 
@@ -32,6 +33,13 @@ const (
 	networkDeviceDir   = "/sys/class/net"
 	macAddressFileName = "address"
 )
+
+// the drivers that 90-eks.rules hands to udev-net-manager.
+var udevNetManagerDrivers = map[string]bool{
+	"vif":     true,
+	"ena":     true,
+	"ixgbevf": true,
+}
 
 // EnsureEKSNetworkConfiguration will assert and wait for the OS networking
 // stack components required for EKS to be configured and ready.
@@ -124,6 +132,12 @@ func ensureInterfacesConfigured(ctx context.Context, primaryLinkName string, int
 						zap.L().Info("link not yet configured", zap.String("linkName", link.Name), zap.String("linkState", link.AdministrativeState))
 					}
 				} else {
+					// ignore links that udev-net-manager does not manage, such as
+					// mlx5_core. links with no reported driver are still checked.
+					if link.Driver != "" && !udevNetManagerDrivers[link.Driver] {
+						zap.L().Info("ignoring link not managed by udev-net-manager", zap.String("linkName", link.Name), zap.String("driver", link.Driver))
+						continue
+					}
 					if link.AdministrativeState != "unmanaged" {
 						requiredUnmanaged = false
 						zap.L().Info("secondary link not yet unmanaged", zap.String("linkName", link.Name), zap.String("linkState", link.AdministrativeState))
