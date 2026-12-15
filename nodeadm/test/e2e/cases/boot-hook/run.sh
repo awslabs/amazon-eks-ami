@@ -82,3 +82,9 @@ assert::json-files-equal expected-interface-eth1-managed-state.json <(networkctl
 echo '{"mac":"02:00:00:00:00:02","manager":"cni"}' > /etc/eks/nodeadm/udev-net-manager/i-1234567890abcdef0/eth1
 nodeadm-internal boot-hook
 assert::json-files-equal expected-interface-eth1-unmanaged-state.json <(networkctl list --json=pretty)
+
+# an mlx5_core link is ignored, so the boot hook returns while it is still
+# being configured.
+mock::set-link-state "ens159" "configuring" "mlx5_core"
+nodeadm-internal boot-hook
+assert::json-files-equal expected-interface-mlx5-ignored-state.json <(networkctl list --json=pretty)

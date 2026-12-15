@@ -1,0 +1,22 @@
+# Instructs systemd-networkd to bring up mlx5_core network cards that EC2
+# attaches to instances on a secondary network (a separate RDMA network) since
+# they are required for instance status checks.
+#
+# see: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/secondary-networks.html
+
+[Match]
+Driver=mlx5_core
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+DHCP=ipv4
+LinkLocalAddressing=no
+
+# routes, DNS and the hostname come from the primary ENI only.
+[DHCPv4]
+UseMTU=yes
+UseRoutes=no
+UseDNS=no
+UseHostname=no

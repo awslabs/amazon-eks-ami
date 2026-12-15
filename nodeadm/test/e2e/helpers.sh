@@ -178,6 +178,7 @@ function mock::networkctl() {
 function mock::set-link-state() {
   local LINK_NAME=$1
   local LINK_STATE=$2
+  local LINK_DRIVER=${3:-}
 
   CONFIG_FILE=${NETWORKCTL_MOCK_LIST_FILE:-"/mock/config/networkctl-list.json"}
 
@@ -187,8 +188,8 @@ function mock::set-link-state() {
   fi
 
   TEMP_CONFIG=$(mktemp)
-  jq --arg name $LINK_NAME --arg state $LINK_STATE '.Interfaces = (
-    [ {"Name": $name, "AdministrativeState": $state} ] + .Interfaces | unique_by(.Name)
+  jq --arg name $LINK_NAME --arg state $LINK_STATE --arg driver "$LINK_DRIVER" '.Interfaces = (
+    [ {"Name": $name, "AdministrativeState": $state} + (if $driver == "" then {} else {"Driver": $driver} end) ] + .Interfaces | unique_by(.Name)
   )' "$CONFIG_FILE" > "$TEMP_CONFIG"
 
   LOCKFILE=${NETWORKCTL_MOCK_LOCK_FILE:-"/mock/config/networkctl-list.lock"}
