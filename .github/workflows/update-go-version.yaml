@@ -1,0 +1,43 @@
+---
+name: 'Update Go Version'
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays at 16:23 UTC: 8:23 PST / 9:23 PDT
+    - cron: '23 16 * * 1'
+env:
+  GOPROXY: https://proxy.golang.org
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  update-go-version:
+    if: ${{ github.repository == 'awslabs/amazon-eks-ami' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - name: Update to the newest Go patch release
+        id: update
+        run: hack/update-go-version.sh >> "$GITHUB_OUTPUT"
+      - name: Create PR
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # 8.1.1
+        with:
+          title: "chore(nodeadm): bump Go to ${{ steps.update.outputs.go_version }}"
+          commit-message: "chore(nodeadm): bump Go to ${{ steps.update.outputs.go_version }}"
+          branch: dependencies/go-version
+          base: main
+          delete-branch: true
+          labels: |
+            dependencies
+            changelog/exclude
+          body: |
+            Bumps nodeadm to Go `${{ steps.update.outputs.go_version }}`, the newest patch build image in public ECR for its current minor version:
+
+            - `nodeadm_build_image_tag` in the AL2023 and AL2027 templates → `${{ steps.update.outputs.go_version }}` (`${{ steps.update.outputs.image }}`)
+            - the `go` directive in `nodeadm/go.mod` → `${{ steps.update.outputs.go_version }}`
