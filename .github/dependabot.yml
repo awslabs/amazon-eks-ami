@@ -9,3 +9,21 @@ updates:
       - "changelog/exclude"
     commit-message:
       prefix: "chore"
+  - package-ecosystem: "gomod"
+    directory: "/nodeadm"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      # one weekly PR bumping all direct deps
+      go-version:
+        applies-to: version-updates
+        patterns: ["*"]
+      go-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    labels:
+      - "dependencies"
+      - "changelog/exclude"
+    commit-message:
+      prefix: "chore"
