@@ -51,10 +51,13 @@ sudo dnf update -y
 
 # Install necessary packages
 # versionlock is built into dnf5, so there is no plugin package to install.
+# dosfstools provides fsck.vfat. Without it, systemd skips the /boot/efi check and an unclean
+# shutdown leaves "FAT-fs: Volume was not properly unmounted" on every boot.
 sudo dnf install -y \
   aws-cfn-bootstrap \
   chrony \
   conntrack \
+  dosfstools \
   nftables \
   ethtool \
   jq \

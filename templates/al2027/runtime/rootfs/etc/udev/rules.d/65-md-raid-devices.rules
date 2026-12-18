@@ -1,0 +1,9 @@
+# Record md arrays' member disks (MD_DEVICE_*), which GPUDirect Storage needs for its direct path.
+# mdadm's 63-md-raid-arrays.rules leaves them out (--no-devices); this adds them to what it records.
+SUBSYSTEM!="block", GOTO="md_raid_devices_end"
+ACTION=="remove", GOTO="md_raid_devices_end"
+KERNEL!="md*", GOTO="md_raid_devices_end"
+ENV{DEVTYPE}!="disk", GOTO="md_raid_devices_end"
+ENV{MD_LEVEL}!="?*", GOTO="md_raid_devices_end"
+IMPORT{program}="/usr/bin/mdadm --detail --export $devnode"
+LABEL="md_raid_devices_end"
