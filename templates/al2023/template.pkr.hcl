@@ -128,7 +128,11 @@ variable "launch_block_device_mappings_volume_size" {
   type = string
 }
 
-variable "nodeadm_build_image" {
+variable "nodeadm_build_image_repository" {
+  type = string
+}
+
+variable "nodeadm_build_image_tag" {
   type = string
 }
 
@@ -414,7 +418,7 @@ build {
   provisioner "shell" {
     environment_vars = [
       "AWS_REGION=${var.aws_region}",
-      "BUILD_IMAGE=${var.nodeadm_build_image}",
+      "BUILD_IMAGE=${var.nodeadm_build_image_repository}:${var.nodeadm_build_image_tag}",
       "PROJECT_DIR=${local.working_dir}/nodeadm"
      ]
     remote_folder    = "${var.remote_folder}"
