@@ -123,6 +123,13 @@ EOF
     BIND_MOUNTS+=("/var/log/pods")
   fi
 
+  # Only pod isolation AMIs ship this dir. It has to share the array with
+  # /var/lib/containerd so the shim can reflink cached images instead of
+  # copying them.
+  if [[ "${BIND_NITRO_SANDBOX}" == "true" && -d /var/lib/nitro-sandbox ]]; then
+    BIND_MOUNTS+=("/var/lib/nitro-sandbox")
+  fi
+
   prev_running=""
   needs_linked=""
   for mount_point in "${BIND_MOUNTS[@]}"; do
@@ -182,7 +189,7 @@ dependent_unit() {
     "/var/lib/kubelet")
       echo "kubelet.service"
       ;;
-    "/var/lib/containerd")
+    "/var/lib/containerd" | "/var/lib/nitro-sandbox")
       echo "containerd.service"
       ;;
     "/var/lib/soci-snapshotter-grpc")
@@ -236,6 +243,7 @@ BIND_KUBELET="true"
 BIND_CONTAINERD="true"
 BIND_SOCI="true"
 BIND_PODS="true"
+BIND_NITRO_SANDBOX="true"
 
 while [[ $# -gt 0 ]]; do
   key="$1"
@@ -270,6 +278,7 @@ while [[ $# -gt 0 ]]; do
       BIND_CONTAINERD="false"
       BIND_SOCI="false"
       BIND_PODS="false"
+      BIND_NITRO_SANDBOX="false"
       shift
       ;;
     *) # unknown option
