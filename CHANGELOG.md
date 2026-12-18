@@ -2,6 +2,601 @@
 
 <!--new-changelog-entry-placeholder-->
 
+# AMI Release v20261216
+<!-- Release notes generated using configuration in .github/release.yaml at 48f86a9c65df20a2ec658cc2db24e2e7fda097bf -->
+
+## What's Changed
+* fix(al2023): retry the AWS CLI download on all errors by @kummatty in https://github.com/awslabs/amazon-eks-ami/pull/2914
+* fix(al2023): bring up mlx5_core secondary interfaces at boot by @kummatty in https://github.com/awslabs/amazon-eks-ami/pull/2915
+
+
+**Full Changelog**: https://github.com/awslabs/amazon-eks-ami/compare/v20261210...v20261216
+
+---
+
+<h2>AMI Details</h2>
+
+<table>
+  <tr>
+    <th>AMI Type</th>
+    <th>Source AMI Name (K8s 1.36 – 1.37)</th>
+    <th>Source AMI Name (K8s 1.33 – 1.35)</th>
+    <th>Source AMI Name (K8s 1.32)</th>
+  </tr>
+  <tr>
+    <td>AL2023_ARM_64_NVIDIA</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.18-arm64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.12-arm64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.12-arm64</td>
+  </tr>
+  <tr>
+    <td>AL2023_ARM_64_STANDARD</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.18-arm64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.12-arm64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.1-arm64</td>
+  </tr>
+  <tr>
+    <td>AL2023_x86_64_NEURON</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.18-x86_64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.12-x86_64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.1-x86_64</td>
+  </tr>
+  <tr>
+    <td>AL2023_x86_64_NVIDIA</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.18-x86_64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.12-x86_64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.1-x86_64</td>
+  </tr>
+  <tr>
+    <td>AL2023_x86_64_STANDARD</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.18-x86_64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.12-x86_64</td>
+    <td>al2023-ami-minimal-2023.12.20261215.0-kernel-6.1-x86_64</td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Kubernetes 1.37</b></summary>
+  <table>
+    <tr>
+      <th>AMI Names</th>
+      <th>Release version</th>
+      <th>Included artifacts</th>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-nvidia-1.37-v20261216</td>
+      <td rowspan="5">1.37.3-20261216</td>
+      <td rowspan="5">s3://amazon-eks/1.37.3/2026-12-16/</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-neuron-1.37-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-standard-1.37-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-nvidia-1.37-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-standard-1.37-v20261216</td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <th>Package</th>
+      <th>AL2023_x86_64_NVIDIA</th>
+      <th>AL2023_x86_64_NEURON</th>
+      <th>AL2023_x86_64_STANDARD</th>
+      <th>AL2023_ARM_64_NVIDIA</th>
+      <th>AL2023_ARM_64_STANDARD</th>
+    </tr>
+    <tr>
+      <td>amazon-ssm-agent</td>
+      <td colspan="5">3.3.5828.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>aws-neuronx-dkms</td>
+      <td colspan="1">—</td>
+      <td colspan="1">2.32.6.0-dkms</td>
+      <td colspan="3">—</td>
+    </tr>
+    <tr>
+      <td>containerd</td>
+      <td colspan="5">2.3.7-1.amzn2023.0.5</td>
+    </tr>
+    <tr>
+      <td>efa</td>
+      <td colspan="5">3.4.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>ena</td>
+      <td colspan="5">2.17.4g</td>
+    </tr>
+    <tr>
+      <td>kernel6.18</td>
+      <td colspan="5">6.18.65-133.195.amzn2023</td>
+    </tr>
+    <tr>
+      <td>nvidia-container-toolkit</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="2">—</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (default)</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="2">—</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (latest)</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="2">—</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>runc</td>
+      <td colspan="5">1.4.4-1.amzn2023.0.1</td>
+    </tr>
+  </table>
+</details>
+
+<details>
+<summary><b>Kubernetes 1.36</b></summary>
+  <table>
+    <tr>
+      <th>AMI Names</th>
+      <th>Release version</th>
+      <th>Included artifacts</th>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-nvidia-1.36-v20261216</td>
+      <td rowspan="5">1.36.7-20261216</td>
+      <td rowspan="5">s3://amazon-eks/1.36.7/2026-12-16/</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-neuron-1.36-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-standard-1.36-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-nvidia-1.36-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-standard-1.36-v20261216</td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <th>Package</th>
+      <th>AL2023_x86_64_NVIDIA</th>
+      <th>AL2023_x86_64_NEURON</th>
+      <th>AL2023_x86_64_STANDARD</th>
+      <th>AL2023_ARM_64_NVIDIA</th>
+      <th>AL2023_ARM_64_STANDARD</th>
+    </tr>
+    <tr>
+      <td>amazon-ssm-agent</td>
+      <td colspan="5">3.3.5828.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>aws-neuronx-dkms</td>
+      <td colspan="1">—</td>
+      <td colspan="1">2.32.6.0-dkms</td>
+      <td colspan="3">—</td>
+    </tr>
+    <tr>
+      <td>containerd</td>
+      <td colspan="5">2.3.7-1.amzn2023.0.5</td>
+    </tr>
+    <tr>
+      <td>efa</td>
+      <td colspan="5">3.4.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>ena</td>
+      <td colspan="5">2.17.4g</td>
+    </tr>
+    <tr>
+      <td>kernel6.18</td>
+      <td colspan="5">6.18.65-133.195.amzn2023</td>
+    </tr>
+    <tr>
+      <td>nvidia-container-toolkit</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="2">—</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (default)</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="2">—</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (latest)</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="2">—</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>runc</td>
+      <td colspan="5">1.4.4-1.amzn2023.0.1</td>
+    </tr>
+  </table>
+</details>
+
+<details>
+<summary><b>Kubernetes 1.35</b></summary>
+  <table>
+    <tr>
+      <th>AMI Names</th>
+      <th>Release version</th>
+      <th>Included artifacts</th>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-nvidia-1.35-v20261216</td>
+      <td rowspan="5">1.35.11-20261216</td>
+      <td rowspan="5">s3://amazon-eks/1.35.11/2026-12-14/</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-neuron-1.35-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-standard-1.35-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-nvidia-1.35-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-standard-1.35-v20261216</td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <th>Package</th>
+      <th>AL2023_x86_64_NVIDIA</th>
+      <th>AL2023_x86_64_NEURON</th>
+      <th>AL2023_x86_64_STANDARD</th>
+      <th>AL2023_ARM_64_NVIDIA</th>
+      <th>AL2023_ARM_64_STANDARD</th>
+    </tr>
+    <tr>
+      <td>amazon-ssm-agent</td>
+      <td colspan="5">3.3.5828.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>aws-neuronx-dkms</td>
+      <td colspan="1">—</td>
+      <td colspan="1">2.32.6.0-dkms</td>
+      <td colspan="3">—</td>
+    </tr>
+    <tr>
+      <td>containerd</td>
+      <td colspan="5">2.3.7-1.amzn2023.0.5</td>
+    </tr>
+    <tr>
+      <td>efa</td>
+      <td colspan="5">3.4.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>ena</td>
+      <td colspan="5">2.17.5g</td>
+    </tr>
+    <tr>
+      <td>kernel6.12</td>
+      <td colspan="5">6.12.120-145.219.amzn2023</td>
+    </tr>
+    <tr>
+      <td>nvidia-container-toolkit</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="2">—</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (default)</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="2">—</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (latest)</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="2">—</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>runc</td>
+      <td colspan="5">1.4.4-1.amzn2023.0.1</td>
+    </tr>
+  </table>
+</details>
+
+<details>
+<summary><b>Kubernetes 1.34</b></summary>
+  <table>
+    <tr>
+      <th>AMI Names</th>
+      <th>Release version</th>
+      <th>Included artifacts</th>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-nvidia-1.34-v20261216</td>
+      <td rowspan="5">1.34.13-20261216</td>
+      <td rowspan="5">s3://amazon-eks/1.34.13/2026-12-14/</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-neuron-1.34-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-standard-1.34-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-nvidia-1.34-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-standard-1.34-v20261216</td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <th>Package</th>
+      <th>AL2023_x86_64_NVIDIA</th>
+      <th>AL2023_x86_64_NEURON</th>
+      <th>AL2023_x86_64_STANDARD</th>
+      <th>AL2023_ARM_64_NVIDIA</th>
+      <th>AL2023_ARM_64_STANDARD</th>
+    </tr>
+    <tr>
+      <td>amazon-ssm-agent</td>
+      <td colspan="5">3.3.5828.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>aws-neuronx-dkms</td>
+      <td colspan="1">—</td>
+      <td colspan="1">2.32.6.0-dkms</td>
+      <td colspan="3">—</td>
+    </tr>
+    <tr>
+      <td>containerd</td>
+      <td colspan="5">2.3.7-1.amzn2023.0.5</td>
+    </tr>
+    <tr>
+      <td>efa</td>
+      <td colspan="5">3.4.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>ena</td>
+      <td colspan="5">2.17.5g</td>
+    </tr>
+    <tr>
+      <td>kernel6.12</td>
+      <td colspan="5">6.12.120-145.219.amzn2023</td>
+    </tr>
+    <tr>
+      <td>nvidia-container-toolkit</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="2">—</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (default)</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="2">—</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (latest)</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="2">—</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>runc</td>
+      <td colspan="5">1.4.4-1.amzn2023.0.1</td>
+    </tr>
+  </table>
+</details>
+
+<details>
+<summary><b>Kubernetes 1.33</b></summary>
+  <table>
+    <tr>
+      <th>AMI Names</th>
+      <th>Release version</th>
+      <th>Included artifacts</th>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-nvidia-1.33-v20261216</td>
+      <td rowspan="5">1.33.13-20261216</td>
+      <td rowspan="5">s3://amazon-eks/1.33.13/2026-12-14/</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-neuron-1.33-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-standard-1.33-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-nvidia-1.33-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-standard-1.33-v20261216</td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <th>Package</th>
+      <th>AL2023_x86_64_NVIDIA</th>
+      <th>AL2023_x86_64_NEURON</th>
+      <th>AL2023_x86_64_STANDARD</th>
+      <th>AL2023_ARM_64_NVIDIA</th>
+      <th>AL2023_ARM_64_STANDARD</th>
+    </tr>
+    <tr>
+      <td>amazon-ssm-agent</td>
+      <td colspan="5">3.3.5828.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>aws-neuronx-dkms</td>
+      <td colspan="1">—</td>
+      <td colspan="1">2.32.6.0-dkms</td>
+      <td colspan="3">—</td>
+    </tr>
+    <tr>
+      <td>containerd</td>
+      <td colspan="5">2.3.7-1.amzn2023.0.5</td>
+    </tr>
+    <tr>
+      <td>efa</td>
+      <td colspan="5">3.4.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>ena</td>
+      <td colspan="5">2.17.5g</td>
+    </tr>
+    <tr>
+      <td>kernel6.12</td>
+      <td colspan="5">6.12.120-145.219.amzn2023</td>
+    </tr>
+    <tr>
+      <td>nvidia-container-toolkit</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="2">—</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (default)</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="2">—</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (latest)</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="2">—</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>runc</td>
+      <td colspan="5">1.4.4-1.amzn2023.0.1</td>
+    </tr>
+  </table>
+</details>
+
+<details>
+<summary><b>Kubernetes 1.32</b></summary>
+  <table>
+    <tr>
+      <th>AMI Names</th>
+      <th>Release version</th>
+      <th>Included artifacts</th>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-nvidia-1.32-v20261216</td>
+      <td rowspan="5">1.32.13-20261216</td>
+      <td rowspan="5">s3://amazon-eks/1.32.13/2026-12-14/</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-neuron-1.32-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-x86_64-standard-1.32-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-nvidia-1.32-v20261216</td>
+    </tr>
+    <tr>
+      <td>amazon-eks-node-al2023-arm64-standard-1.32-v20261216</td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <th>Package</th>
+      <th>AL2023_x86_64_NVIDIA</th>
+      <th>AL2023_x86_64_NEURON</th>
+      <th>AL2023_x86_64_STANDARD</th>
+      <th>AL2023_ARM_64_NVIDIA</th>
+      <th>AL2023_ARM_64_STANDARD</th>
+    </tr>
+    <tr>
+      <td>amazon-ssm-agent</td>
+      <td colspan="5">3.3.5828.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>aws-neuronx-dkms</td>
+      <td colspan="1">—</td>
+      <td colspan="1">2.32.6.0-dkms</td>
+      <td colspan="3">—</td>
+    </tr>
+    <tr>
+      <td>containerd</td>
+      <td colspan="5">2.3.7-1.amzn2023.0.5</td>
+    </tr>
+    <tr>
+      <td>efa</td>
+      <td colspan="5">3.4.0-1.amzn2023</td>
+    </tr>
+    <tr>
+      <td>ena</td>
+      <td colspan="3">2.17.4g</td>
+      <td colspan="1">2.17.5g</td>
+      <td colspan="1">2.17.4g</td>
+    </tr>
+    <tr>
+      <td>kernel</td>
+      <td colspan="3">6.1.193-244.421.amzn2023</td>
+      <td colspan="1">—</td>
+      <td colspan="1">6.1.193-244.421.amzn2023</td>
+    </tr>
+    <tr>
+      <td>kernel6.12</td>
+      <td colspan="3">—</td>
+      <td colspan="1">6.12.120-145.219.amzn2023</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-container-toolkit</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="2">—</td>
+      <td colspan="1">1.20.3-1</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (default)</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="2">—</td>
+      <td colspan="1">580.196.11</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>nvidia-kmod (latest)</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="2">—</td>
+      <td colspan="1">595.112.13</td>
+      <td colspan="1">—</td>
+    </tr>
+    <tr>
+      <td>runc</td>
+      <td colspan="5">1.4.4-1.amzn2023.0.1</td>
+    </tr>
+  </table>
+</details>
+
+
+---
+
+
 # AMI Release v20261119
 > **Note**
 > There are no changes to the AMI template in this release.
