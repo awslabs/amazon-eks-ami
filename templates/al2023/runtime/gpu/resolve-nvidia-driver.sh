@@ -57,7 +57,7 @@ function device-requires-grid() {
 function has_nvidia_gpu() {
   local pci_class_code
   for pci_class_code in "${PCI_CLASS_CODES[@]}"; do
-    if lspci -n -mm -d "${NVIDIA_VENDOR_ID}::${pci_class_code}" | grep -q .; then
+    if grep -q . < <(lspci -n -mm -d "${NVIDIA_VENDOR_ID}::${pci_class_code}"); then
       return 0
     fi
   done
