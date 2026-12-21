@@ -27,6 +27,19 @@ validate_directory_selinux_contexts /etc/systemd/system
 sudo restorecon -R -v /etc/eks
 validate_directory_selinux_contexts /etc/eks
 
+# container-selinux adds file contexts for containerd, runc and kubelet. Packages
+# installed by dnf get these labels, but directories created with mkdir (for example
+# /var/lib/kubelet) inherit their parent's label, so relabel them. /usr/sbin (runc)
+# is validated the same way as /usr/bin.
+sudo restorecon -R -v /usr/sbin
+validate_directory_selinux_contexts /usr/sbin
+
+for DIR in /var/lib/containerd /var/lib/kubelet /etc/kubernetes; do
+  if [ -d "$DIR" ]; then
+    sudo restorecon -R -v "$DIR"
+  fi
+done
+
 # The NVIDIA driver trees are copied into /usr and /etc at boot, preserving labels. These
 # equivalencies give each tree path the label its /usr or /etc counterpart would get.
 if [ -d /opt/nvidia ]; then

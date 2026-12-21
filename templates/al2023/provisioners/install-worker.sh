@@ -57,6 +57,7 @@ sudo dnf install -y \
   aws-cfn-bootstrap \
   chrony \
   conntrack \
+  container-selinux \
   nftables \
   ec2-instance-connect \
   ethtool \
