@@ -32,6 +32,7 @@ func decompressIfGZIP(data []byte) ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to create GZIP reader: %v", err)
 		}
+		// #nosec G110 // input is instance user data, which is supplied by the node owner and capped at 16 KB by EC2
 		if decompressed, err := io.ReadAll(reader); err != nil {
 			return nil, fmt.Errorf("failed to read from GZIP reader: %v", err)
 		} else {
