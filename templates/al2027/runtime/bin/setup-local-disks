@@ -52,7 +52,7 @@ maybe_raid() {
   local md array_running=false
   local array_created=false
   for md in /dev/md[0-9]*; do
-    if mdadm --detail --export "${md}" 2> /dev/null | grep -qE "^MD_NAME=([^:]+:)?${md_name}$"; then
+    if grep -qE "^MD_NAME=([^:]+:)?${md_name}$" < <(mdadm --detail --export "${md}" 2> /dev/null); then
       array_running=true
       break
     fi
