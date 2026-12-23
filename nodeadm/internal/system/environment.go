@@ -181,5 +181,6 @@ func escapeSystemdValue(value string) string {
 	// Ref: https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#Specifiers
 	quotedValue = strings.ReplaceAll(quotedValue, "%", "%%")
 	// just the inner (escaped) content for VALUE (since KEY=VALUE is quoted outside)
-	return strings.Trim(quotedValue, `"`)
+	// strings.Trim would also remove a quote that is part of the value
+	return quotedValue[1 : len(quotedValue)-1]
 }
