@@ -18,21 +18,24 @@ var defaultBaseRuntimeSpecData string
 
 func writeBaseRuntimeSpec(cfg *api.NodeConfig) error {
 	zap.L().Info("Writing containerd base runtime spec...", zap.String("path", containerdBaseRuntimeSpecFile))
-	baseRuntimeSpecData := defaultBaseRuntimeSpecData
-	if len(cfg.Spec.Containerd.BaseRuntimeSpec) > 0 {
-		var defaultBaseRuntimeSpecMap api.InlineDocument
-		if err := json.Unmarshal([]byte(defaultBaseRuntimeSpecData), &defaultBaseRuntimeSpecMap); err != nil {
-			return fmt.Errorf("failed to unmarshal default base runtime spec: %v", err)
-		}
-		mergedBaseRuntimeSpecMap, err := util.Merge(defaultBaseRuntimeSpecMap, cfg.Spec.Containerd.BaseRuntimeSpec, json.Marshal, json.Unmarshal)
-		if err != nil {
-			return err
-		}
-		mergedBaseRuntimeSpecData, err := json.MarshalIndent(mergedBaseRuntimeSpecMap, "", strings.Repeat(" ", 4))
-		if err != nil {
-			return err
-		}
-		baseRuntimeSpecData = string(mergedBaseRuntimeSpecData)
+	baseRuntimeSpecData, err := generateBaseRuntimeSpec(cfg)
+	if err != nil {
+		return err
 	}
-	return util.WriteFileWithDir(containerdBaseRuntimeSpecFile, []byte(baseRuntimeSpecData), configPerm)
+	return util.WriteFileWithDir(containerdBaseRuntimeSpecFile, baseRuntimeSpecData, configPerm)
+}
+
+func generateBaseRuntimeSpec(cfg *api.NodeConfig) ([]byte, error) {
+	if len(cfg.Spec.Containerd.BaseRuntimeSpec) == 0 {
+		return []byte(defaultBaseRuntimeSpecData), nil
+	}
+	var defaultBaseRuntimeSpecMap api.InlineDocument
+	if err := json.Unmarshal([]byte(defaultBaseRuntimeSpecData), &defaultBaseRuntimeSpecMap); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal default base runtime spec: %v", err)
+	}
+	mergedBaseRuntimeSpecMap, err := util.Merge(defaultBaseRuntimeSpecMap, cfg.Spec.Containerd.BaseRuntimeSpec, json.Marshal, util.UnmarshalJSON)
+	if err != nil {
+		return nil, err
+	}
+	return json.MarshalIndent(mergedBaseRuntimeSpecMap, "", strings.Repeat(" ", 4))
 }

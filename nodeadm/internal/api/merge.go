@@ -90,7 +90,7 @@ func (t nodeConfigTransformer) mergeInlineDocument(dst, src reflect.Value) error
 		} else if src.Len() > 0 {
 			mergedMap, err := util.Merge(
 				dst.Interface(), src.Interface(),
-				json.Marshal, json.Unmarshal,
+				json.Marshal, util.UnmarshalJSON,
 			)
 			if err != nil {
 				return err
