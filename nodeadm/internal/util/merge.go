@@ -1,8 +1,11 @@
 package util
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"reflect"
+	"strconv"
 
 	"dario.cat/mergo"
 )
@@ -51,4 +54,50 @@ func Merge(
 		return nil, err
 	}
 	return dstMap, nil
+}
+
+// UnmarshalJSON is an unmarshaller for Merge that keeps integers exact.
+// json.Unmarshal decodes every number as float64, which cannot hold large
+// integers such as 18446744073709551615, the value of an unlimited rlimit.
+func UnmarshalJSON(data []byte, v any) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(v); err != nil {
+		return err
+	}
+	m, ok := v.(*map[string]interface{})
+	if !ok {
+		return fmt.Errorf("cannot unmarshal JSON into %T", v)
+	}
+	_, err := convertNumbers(*m)
+	return err
+}
+
+// convertNumbers replaces every json.Number in value with an int64 or uint64 if
+// it is an integer that fits, and with a float64 otherwise.
+func convertNumbers(value interface{}) (interface{}, error) {
+	var err error
+	switch v := value.(type) {
+	case map[string]interface{}:
+		for key := range v {
+			if v[key], err = convertNumbers(v[key]); err != nil {
+				return nil, err
+			}
+		}
+	case []interface{}:
+		for i := range v {
+			if v[i], err = convertNumbers(v[i]); err != nil {
+				return nil, err
+			}
+		}
+	case json.Number:
+		if n, err := strconv.ParseInt(v.String(), 10, 64); err == nil {
+			return n, nil
+		}
+		if n, err := strconv.ParseUint(v.String(), 10, 64); err == nil {
+			return n, nil
+		}
+		return v.Float64()
+	}
+	return value, nil
 }
