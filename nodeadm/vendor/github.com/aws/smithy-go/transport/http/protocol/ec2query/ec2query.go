@@ -9,6 +9,7 @@ import (
 
 	"github.com/aws/smithy-go"
 	internales "github.com/aws/smithy-go/internal/eventstream"
+	"github.com/aws/smithy-go/internal/serde"
 	internalsync "github.com/aws/smithy-go/internal/sync"
 	smithyhttp "github.com/aws/smithy-go/transport/http"
 	internalquery "github.com/aws/smithy-go/transport/http/protocol/internal/query"
@@ -88,6 +89,9 @@ func (p *Protocol) SerializeRequest(
 	if schema.Input != nil {
 		in.Serialize(ss)
 	}
+	if err := serde.SerializationError(ss); err != nil {
+		return &smithy.SerializationError{Err: err}
+	}
 
 	sreq, err := req.SetStream(bytes.NewReader(ss.Bytes()))
 	if err != nil {
@@ -151,10 +155,10 @@ func (p *Protocol) deserializeError(types *smithy.TypeRegistry, resp *smithyhttp
 	// ec2query does not support @awsQueryError so this is a straight lookup
 	perr, ok := types.DeserializableError(errorCode)
 	if !ok {
-		return &smithy.GenericAPIError{
+		return internalxml.WithRequestID(&smithy.GenericAPIError{
 			Code:    errorCode,
 			Message: errorMessage,
-		}
+		}, payload)
 	}
 
 	if len(errorBody) > 0 {
@@ -164,5 +168,5 @@ func (p *Protocol) deserializeError(types *smithy.TypeRegistry, resp *smithyhttp
 		}
 	}
 
-	return perr
+	return internalxml.WithRequestID(perr, payload)
 }
