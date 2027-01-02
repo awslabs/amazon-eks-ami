@@ -52,6 +52,10 @@ fi
 ##########################################################################################
 ### Install and cleanup ##################################################################
 ##########################################################################################
+# The installer's RPMs are signed with the same key as the tarball. Hardened base images can
+# set localpkg_gpgcheck=1, which makes dnf reject local RPMs unless rpm trusts that key.
+sudo rpm --import aws-efa-installer.key
+
 tar -xf ${EFA_PACKAGE} && cd aws-efa-installer
 sudo ./efa_installer.sh --minimal -y
 
